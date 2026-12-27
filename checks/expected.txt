@@ -1,0 +1,78 @@
+PASS two_paths.py
+inputs 16 restrictions 81 monotone predicates 168 projecting restrictions 10
+all gate/restriction pairs 13608
+projecting restrictions fixing the NOT -> number of predicates [(0, 16), (1, 48), (2, 42), (3, 22), (4, 21), (5, 2), (6, 10), (8, 4), (10, 3)]
+OR NOT values on all projecting restrictions [('***0', 'varies'), ('**0*', 'varies'), ('**00', 'varies'), ('**01', '0'), ('**10', '0'), ('*0**', 'varies'), ('0***', 'varies'), ('00**', 'varies'), ('01**', '0'), ('10**', '0')]
+at_least_2 NOT values on all projecting restrictions [('***0', 'varies'), ('**0*', 'varies'), ('**00', 'varies'), ('**01', 'varies'), ('**10', 'varies'), ('*0**', 'varies'), ('0***', 'varies'), ('00**', 'varies'), ('01**', 'varies'), ('10**', 'varies')]
+reach NOT values on all projecting restrictions [('***0', 'varies'), ('**0*', 'varies'), ('**00', 'varies'), ('**01', 'varies'), ('**10', 'varies'), ('*0**', 'varies'), ('0***', 'varies'), ('00**', 'varies'), ('01**', 'varies'), ('10**', 'varies')]
+shared and distributed counts 1 and 2
+REJECT two_paths.py bad-bypass
+AssertionError: ((1, 1, None, None), (1, 1, 0, 0), 1, 0)
+REJECT two_paths.py bad-count
+AssertionError: (['na', 'nb'], 1)
+PASS transfer.py
+tree depth, (binary, NOT), unfolded counts (5, (7, 2), (7, 2)) (4, (8, 1), (8, 1)) (4, (8, 0), (8, 0))
+DAG depth, (binary, NOT), unfolded counts (6, (8, 2), (11, 4)) (4, (9, 1), (9, 2)) (4, (9, 0), (9, 0))
+REJECT transfer.py bad-repair
+AssertionError: ((0, 0, 1, 1), 0, [0, 1, 0, 0])
+PASS grid.py
+sole direction (1, 2) assignments 36864 accepting 21312
+sole direction (2, 1) assignments 36864 accepting 21312
+3-state exhaustive 1048576 assignments; 847872 missing an active entrance or exit, all rejected; 114 arcs
+schedules 59049 moves each 20 forced activations per schedule 6
+4-state cases 1024 arcs 364 other direction empty/full
+REJECT grid.py bad-slice
+mutant bad-slice path with every data block negative ['source', (('in', (1, 2)), 1), (('in', (1, 2)), 2), (('in', (1, 2)), 3), (0, (2, 3), 1), (1, (4, 4), 2), (2, (5, 6), 2), (3, (6, 8), 3), (('out', (1, 2)), 1), (('out', (1, 2)), 2), (('out', (1, 2)), 3), 'target']
+AssertionError: mixed path bypassed the claimed guard
+REJECT grid.py bad-switch
+mutant bad-switch path with every data block negative ['source', (('in', (2, 1)), 1), (('in', (2, 1)), 2), (('in', (2, 1)), 3), (0, (2, 3), 1), (1, (4, 4), 2), (2, (5, 6), 2), (3, (6, 8), 3), (('out', (1, 2)), 1), (('out', (1, 2)), 2), (('out', (1, 2)), 3), 'target']
+AssertionError: mixed path bypassed the claimed guard
+PASS transcript.py
+raw 2 NOTs 2 table counts [6, 20, 168] circuits 20160 comparisons 645120
+raw 1 NOTs 3 table counts [3, 6, 20, 168] circuits 60480 comparisons 1935360
+NOT outputs, W for path and cut ((1, 0), 3) ((0, 1), 4)
+balanced test on three copies survives every one-pair setting
+bias and exponent checks passed
+REJECT transcript.py bad-sign
+AssertionError: (((0, 0), (0, 0, 0, 1)), [0, 1], 1, [0, 0])
+REJECT transcript.py bad-edge
+NOT outputs, W for path and cut ((1, 0), 3) ((0, 1), 4)
+AssertionError: 32 is in cut graph only
+PASS game.py
+H4 depth<=1: 38 tests, gaps [-1/2,1/6], dual minimum positive 1/2, maximum negative 1/3
+DAG: depth 11, 34 binary gates, 2 NOTs, 4096 inputs, 32768 frozen comparisons
+Y=100100, independent conditional drop 2/3, same-positive drop 4
+Y=010001, independent conditional drop 2/3, same-positive drop 4
+Y=101001, independent conditional drop 1/3, same-positive drop 5/3
+Y=010110, independent conditional drop 1/3, same-positive drop 5/3
+X reset, independent 4/9, correlated 22/9, M*eta=7/6
+REJECT game.py bad-context
+H4 depth<=1: 38 tests, gaps [-1/2,1/6], dual minimum positive 1/2, maximum negative 1/3
+DAG: depth 11, 34 binary gates, 2 NOTs, 4096 inputs, 32768 frozen comparisons
+Y=100100, independent conditional drop 2/3, same-positive drop 4
+Y=010001, independent conditional drop 2/3, same-positive drop 4
+Y=101001, independent conditional drop 1/3, same-positive drop 5/3
+Y=010110, independent conditional drop 1/3, same-positive drop 5/3
+X reset, independent 4/9, correlated 22/9, M*eta=7/6
+AssertionError: ('unjustified conditional drop', Fraction(22, 9), Fraction(7, 6))
+REJECT game.py two-sided
+H4 depth<=1: 38 tests, gaps [-1/2,1/6], dual minimum positive 1/2, maximum negative 1/3
+DAG: depth 11, 34 binary gates, 2 NOTs, 4096 inputs, 32768 frozen comparisons
+Y=100100, independent conditional drop 2/3, same-positive drop 4
+Y=010001, independent conditional drop 2/3, same-positive drop 4
+Y=101001, independent conditional drop 1/3, same-positive drop 5/3
+Y=010110, independent conditional drop 1/3, same-positive drop 5/3
+X reset, independent 4/9, correlated 22/9, M*eta=7/6
+AssertionError: ('two-sided estimate on these laws', Fraction(-1, 2))
+PASS geometry.py
+R4 = direct OR H4 on all 65536 graphs, including loops
+H5: 4096 state products, 8 maximal cuts, all distinct pair unions accept
+p=4, no shattered h-set, max sizes for h=0..5: [0, 1, 5, 11, 15, 16]
+m=5, dimension 3, B=3, directions 6, K=450, shared layer positions 207, max directions at a position 4
+off-direction arcs reachable with only entry fixed 1486, with both ends fixed 0, surviving line steps 2250
+REJECT geometry.py unequal-norm
+AssertionError: ('unequal norms, same selected direction, negative data', [(5, 5), (6, 4)])
+PASS overlap.py
+7 frozen signals on the 2-NOT DAG cover 3328 switching cube edges, conditional X drop 1/6 for each Y path
+origin groups 27, directions 6, length 5, 162 endpoints checked with unique paths
+window substitutions 40320 across 168 monotone tables, 15 bands each

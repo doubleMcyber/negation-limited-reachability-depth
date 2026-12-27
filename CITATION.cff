@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite the technical report when using this proof or its finite checks."
+type: software
+version: "0.1.0"
+license:
+  - CC-BY-4.0
+  - Apache-2.0
+title: "Companion files for Quadratic-logarithmic depth for directed reachability with at most rho log2 n negations for fixed 0 < rho < 2"
+authors:
+  - family-names: "Moenius"
+    given-names: "Marlon"
+    affiliation: "Stanford University"
+date-released: "2026-12-27"
+keywords:
+  - circuit complexity
+  - negation-limited circuits
+  - circuit depth
+  - directed reachability
+  - monotone circuits
+preferred-citation:
+  type: report
+  title: "Quadratic-logarithmic depth for directed reachability with at most rho log2 n negations for fixed 0 < rho < 2"
+  authors:
+    - family-names: "Moenius"
+      given-names: "Marlon"
+      affiliation: "Stanford University"
+  notes: "Preliminary technical report, version 0.1.0. 2026-12-27. SPDX identifiers are CC-BY-4.0 for the text and Apache-2.0 for checks/."
+abstract: "For every fixed 0 < rho < 2 there is a constant c_rho > 0 such that for all sufficiently large n, every binary AND/OR and unary NOT circuit (DAG, arbitrary size and fan-out) computing exact directed reachability from 1 to n on all n^2 adjacency bits including loops with at most floor(rho log2 n) distinct NOT gates has depth at least c_rho (log2 n)^2. Each NOT counts once, including input inversions. No complemented wire is free. For rho = 11/10, k = 6 gives c_rho = gamma/(8*44^2), where gamma > 0 is the absolute constant in step 2 from the Karchmer-Wigderson monotone depth bound for undirected terminal connectivity."
