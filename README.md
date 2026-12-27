@@ -45,7 +45,7 @@ latexmk -norc -pdf -interaction=nonstopmode -halt-on-error -file-line-error -no-
 
 One independent blind AI referee report (paper review and finite checks) gave the verdict HOLDS. It supported all 37 steps without repair, conditional on the Karchmer–Wigderson theorem. The referee checked the import against the STOC author text and journal abstract. No human referee has reviewed the proof. Nothing is formalized in Lean, and the report contains no machine-checked proof. The search found no equivalent statement, but coverage and full-text access were incomplete. Novelty is unknown.
 
-Section 14 of the report gives the AI-use statement.
+The section "Use of AI tools" at the end of the report gives the AI-use statement.
 
 ## Citation and licenses
 

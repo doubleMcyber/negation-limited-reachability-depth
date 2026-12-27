@@ -1,9 +1,9 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs}
-\usepackage{microtype,xcolor,enumitem,titlesec,needspace}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{microtype,xcolor,enumitem,needspace}
 \usepackage{xurl}
 \usepackage[unicode,hypertexnames=false,hidelinks,bookmarksnumbered=true]{hyperref}
 \urlstyle{same}
@@ -14,13 +14,8 @@
 \newcommand{\reportaffiliation}{\detokenize{Stanford University}}
 \newcommand{\reportdate}{\detokenize{27 December 2026}}
 \newcommand{\reportaiuse}{{The proof and its finite checks were drafted by an AI research agent (OpenAI GPT-6.3 Astra) working under the author's direction. A separate Astra instance refereed the proof blind, without access to the drafting agent's notes. It also checked prior work and checked the imported Karchmer-Wigderson bound against its source. This report was written by Claude Opus 5.5 (Anthropic) from the reviewed proof. A further Astra instance compared it line by line with the reviewed proof and the referee report, and its corrections are applied in this release. Claude Opus (Anthropic) coordinated the agents, assembled the release files and reran the reproduction checks. No human referee has reviewed the proof. The author chose the problem, set the review and release requirements, and is responsible for the content.}}
-\titleformat{\paragraph}[runin]{\bfseries}{}{0pt}{}[.]
-\titlespacing*{\paragraph}{0pt}{1.25ex plus .3ex minus .2ex}{.48em}
 \setlist{leftmargin=1.7em,itemsep=.25em,topsep=.4em,parsep=0pt}
-\setlength{\parindent}{1.15em}
-\setlength{\parskip}{.15em plus .04em}
-\setlength{\emergencystretch}{1.2em}
-\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{3em}
 \widowpenalty=10000
 \clubpenalty=10000
 \displaywidowpenalty=10000
@@ -32,18 +27,27 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\nstar}{n_\star}
 \newenvironment{steps}[1]{\begin{enumerate}[label=\arabic*.,ref=\arabic*,start=#1,leftmargin=2.1em]}{\end{enumerate}}
+\newcommand{\genthmname}{}
+\newtheorem*{genthm}{\genthmname}
+\newenvironment{named}[1]{\renewcommand{\genthmname}{#1}\begin{genthm}}{\end{genthm}}
+\newenvironment{namednote}[2]{\renewcommand{\genthmname}{#1}\begin{genthm}[#2]}{\end{genthm}}
+\title[Negation-limited depth for directed reachability]{Quadratic-logarithmic depth for directed reachability with at most $\rho\log_2 n$ negations for fixed $0<\rho<2$}
+\author{\reportauthor}
+\makeatletter
+\g@addto@macro\@setauthors{\par\vspace{3pt}{\centering\normalfont\small \reportaffiliation\par}}
+\makeatother
+\address{\reportaffiliation}
+\date{\reportdate. Preliminary technical report, version 0.1.0}
+
 \begin{document}
-\title{Quadratic-logarithmic depth for directed reachability with at most ${\rho\log_2 n}$ negations for fixed ${0<\rho<2}$}
-\author{\reportauthor\\ \normalsize\reportaffiliation}
-\date{\reportdate\\[2pt] \normalsize Preliminary technical report, version 0.1.0}
-\maketitle
 
 \begin{abstract}
 We study circuits of binary AND, binary OR and unary NOT gates with unbounded fan-out and arbitrary sharing, in a negation-limited model. Every NOT gate counts once, including NOT gates applied directly to inputs, and there are no free negated literals. For every fixed $0<\rho<2$ there is $c_\rho>0$ such that, for all sufficiently large $n$, every such circuit that computes exact directed reachability from vertex 1 to vertex $n$ on all $n^2$ adjacency bits with at most $\lfloor\rho\log n\rfloor$ NOT gates has depth at least $c_\rho\log^2 n$. There is no bound on circuit size. For $\rho=11/10$ one can take $c_\rho=\gamma/(8\cdot44^2)$, where $\gamma$ is the constant in the monotone depth lower bound of Karchmer and Wigderson for undirected connectivity, the only external hardness input. A depth bound of this order at the endpoint $\lfloor2\log n\rfloor$ would imply the same depth bound for circuits with no restriction on negations, so the result entails no separation of complexity classes. The proof combines an ordered comparison of the inputs to the NOT gates, a one-sided distributional consequence of worst-case monotone depth, and a reachability construction that reuses vertices across many independent instances under private selectors.
 \end{abstract}
 
-\medskip
-\noindent All logarithms without a base are binary. Steps 1 to 37 keep the numbering of the reviewed proof; the Markdown edition \texttt{proofs/PROOF.md} has the same sections, statements and step numbers.
+\maketitle
+
+All logarithms without a base are binary. Steps 1 to 37 keep the numbering of the reviewed proof; the Markdown edition \texttt{proofs/PROOF.md} has the same sections, statements and step numbers.
 
 \section{Model and results}\label{sec:model}
 
@@ -51,22 +55,22 @@ A circuit is one output of a finite Boolean directed acyclic graph. Its gates ar
 
 Let $R_n$ be directed reachability on $n$ vertices: the input is the full adjacency matrix, $N=n^2$ bits including loops, and the output is 1 exactly when there is a directed path from vertex 1 to vertex $n$.
 
-\paragraph{Theorem A (main theorem)}\displayanchor{thm-main}
-\emph{For every fixed $0<\rho<2$ there are $c_\rho>0$ and $n_\rho$ such that for every $n\ge n_\rho$, every circuit in the above model that computes $R_n$ exactly on all $n^2$ adjacency bits with at most $\lfloor\rho\log n\rfloor$ NOT gates has depth at least $c_\rho\log^2 n$. For $\rho=11/10$ one may take $k=6$ and $c_\rho=\gamma/(8\cdot44^2)=\gamma/15488$, with $\gamma$ from step~\ref{eq:import}.}
+\begin{namednote}{Theorem A}{main theorem}\displayanchor{thm-main}
+For every fixed $0<\rho<2$ there are $c_\rho>0$ and $n_\rho$ such that for every $n\ge n_\rho$, every circuit in the above model that computes $R_n$ exactly on all $n^2$ adjacency bits with at most $\lfloor\rho\log n\rfloor$ NOT gates has depth at least $c_\rho\log^2 n$. For $\rho=11/10$ one may take $k=6$ and $c_\rho=\gamma/(8\cdot44^2)=\gamma/15488$, with $\gamma$ from step~\ref{eq:import}.
+\end{namednote}
 
-\medskip
 The proof of Theorem A uses the chain 1--2, 16--18, 20--26, 27--33, 34--37. Step 19 is an interpretation. Steps 3 to 15 are secondary results and comparisons and supply no hypothesis to the main chain.
 
-\paragraph{Secondary results}
+\paragraph{Secondary results.}
 Proposition~1 (\S\ref{sec:copies}) reduces an OR of at least $2^q$ independent copies of a function with $f(0)=0$, computed with $q$ shared NOT gates, to a monotone circuit with a small additive depth loss. Corollary~2 applies it to $R_n$ and gives depth $\Omega_\delta(\log^2 n)$ when $q\le(1-\delta)\log n$ for fixed $0<\delta<1$. Proposition~3 (\S\ref{sec:packing}) shows that this disjunction transfer cannot be pushed further by a fixed monotone embedding as in step 15: the transfer stops at a fixed fractional slack below $\log n$ NOT gates. This is a limitation of the disjunction method, not of Theorem A.
 
-\paragraph{Scope}
+\paragraph{Scope.}
 Theorem A is a worst-case statement about exact computation. The one-sided distributional inequality of Lemma~5 is a step in the proof. It is not an average-case lower bound for the circuit, and the report claims none. The constants depend on the gap $2-\rho$. A depth bound of order $\log^2 n$ with $\lfloor2\log n\rfloor$ NOT gates would imply the same bound for circuits with no restriction on negations (\S\ref{sec:limits}). Theorem A therefore implies no lower bound for unrestricted circuits and no separation of complexity classes.
 
-\paragraph{What comes from prior work}
+\paragraph{What comes from prior work.}
 The only external hardness input is the monotone depth bound of Karchmer and Wigderson~\cite{KW} for undirected connectivity, used without reproof. The comparison of ordered NOT inputs in \S\ref{sec:lemma4} is a threshold form of ordered transcript arguments in prior work~\cite{Sh,Nu}, and the boundary-cover method of Amano and Maruoka~\cite{AM} gives a shorter form of the charge in \S\ref{sec:lemma6} (see \S\ref{sec:related}). The repair argument of \S\ref{sec:copies} follows Cruz~\cite{Cr}, who already states the size part of Proposition~1. The geometric collections of unique paths used in \S\ref{sec:lemma7} come from Assadi, Konrad, Naidu and Sundaresan~\cite{AKNS}. Finite minimax and majority amplification are standard. What the proof adds is a combination of these parts for depth in the worst-case exact setting: a one-sided distributional inequality derived from worst-case monotone depth at an additive $O(\log n)$ cost for the parameters of step 36, a charge paid separately for every selector reset under independent product laws, and a reachability schedule with private selectors that reuses vertices for polynomially many forced switches, with an exponent ratio tending to 2. The independent review found close precedents for the charging argument and for the geometric construction. Section~\ref{sec:related} and the companion file \texttt{PRIORART.md} give the comparisons.
 
-\paragraph{Status}
+\paragraph{Status.}
 See \S\ref{sec:status} for the review and its limits.
 
 \section{Definitions and the imported theorem}\label{sec:defs}
@@ -83,10 +87,10 @@ An additive constant or a change of logarithm base in the published bound is abs
 
 \section{Secondary result: disjoint copies with shared NOT gates}\label{sec:copies}
 
-\paragraph{Proposition 1}\displayanchor{prop-1}
-\emph{Let $f(0)=0$. If a circuit of depth $D$ with $s$ binary gates and $q$ NOT gates computes the OR of $k\ge2^q$ independent copies of $f$, then $f$ has a monotone circuit of depth at most $D+\lceil\log\max(1,q)\rceil$ with at most $s+\max(0,q-1)$ binary gates. A formula input gives a formula output. For an arbitrary DAG, $q$ counts gates before unfolding.}
+\begin{named}{Proposition 1}\displayanchor{prop-1}
+Let $f(0)=0$. If a circuit of depth $D$ with $s$ binary gates and $q$ NOT gates computes the OR of $k\ge2^q$ independent copies of $f$, then $f$ has a monotone circuit of depth at most $D+\lceil\log\max(1,q)\rceil$ with at most $s+\max(0,q-1)$ binary gates. A formula input gives a formula output. For an arbitrary DAG, $q$ counts gates before unfolding.
+\end{named}
 
-\medskip
 The size part of Proposition 1 is stated by Cruz~\cite{Cr}. The depth accounting and the tree remark follow directly from the same repair construction.
 
 \begin{steps}{4}
@@ -97,11 +101,12 @@ The size part of Proposition 1 is stated by Cruz~\cite{Cr}. The depth accounting
 \item Alternatively, after elimination one can unfold the monotone depth-$D'$ DAG into a binary tree with at most $2^{D'}$ leaves and $2^{D'}-1$ binary gates, and then \cite[Corollary 4.2]{KW} also supplies the depth bound. Unfolding before elimination can copy the same NOT: $z=\neg a$ in $(z\wedge b)\vee(z\wedge c)$ occurs twice in the tree. A bound on binary gates does not count wires by identity either. In the stated basis each binary gate has two incoming slots and each NOT one, so there are $2s+q$ before pruning.
 \end{steps}
 
-\paragraph{Corollary 2}\displayanchor{cor-2}
-\emph{Set $p=\lfloor(n-2)/2^q\rfloor$. Whenever $p+2\ge m_0$, every circuit computing $R_n$ in the model of \S\ref{sec:model} with at most $q$ NOT gates has depth}
+\begin{named}{Corollary 2}\displayanchor{cor-2}
+Set $p=\lfloor(n-2)/2^q\rfloor$. Whenever $p+2\ge m_0$, every circuit computing $R_n$ in the model of \S\ref{sec:model} with at most $q$ NOT gates has depth
 \[
  D\ \ge\ \gamma\log^2(p+2)-1-\lceil\log\max(1,q)\rceil .
 \]
+\end{named}
 
 \begin{steps}{9}
 \item Use $2^q$ private sets of $p$ internal vertices with the common terminals 1 and $n$. Keep all $p(p+1)$ arcs of $H_{p+2}$ within each block and set all other bits to zero. A path cannot change blocks, since only the terminals are shared and they cannot be intermediate vertices. The restriction computes exactly the OR of $2^q$ independent copies of $H_{p+2}$. Apply steps 4--7 and then step 2. If $q\le(1-\delta)\log n$ for a fixed $0<\delta<1$, then $p\ge n^\delta(1-2/n)-1\ge n^\delta/2$ for large $n$, and the bound is $\Omega_\delta(\log^2 n)$. The largest $q$ that retains a requested $p\ge1$ in this construction is $\lfloor\log((n-2)/p)\rfloor$. To retain polynomially many vertices one needs a fixed fractional slack below $\log n$.
@@ -109,15 +114,17 @@ The size part of Proposition 1 is stated by Cruz~\cite{Cr}. The depth accounting
 
 \section{Secondary result: why overlapping whole copies cannot save vertices}\label{sec:packing}
 
-\paragraph{Proposition 3}\displayanchor{prop-3}
-\emph{Any monotone projection from $R_n$ to the OR of $k$ independent copies of $H_{p+2}$, allowing repetitions and constants on arcs, satisfies $kp\le n-2$. More generally, allow each arc of $R_n$ to be computed by an arbitrary monotone circuit of depth at most $a$ on the full tuple of inputs. For each integer $1\le h\le p$ with}
+\begin{named}{Proposition 3}\displayanchor{prop-3}
+Any monotone projection from $R_n$ to the OR of $k$ independent copies of $H_{p+2}$, allowing repetitions and constants on arcs, satisfies $kp\le n-2$. More generally, allow each arc of $R_n$ to be computed by an arbitrary monotone circuit of depth at most $a$ on the full tuple of inputs. For each integer $1\le h\le p$ with
 \[
  \Delta(H_{h+2})\ >\ a+\bigl\lceil\log\lfloor n^2/4\rfloor\bigr\rceil,
 \]
-\emph{one must have}
+one must have
 \begin{equation}\label{eq:1}
  k\Bigl(p-\log\sum_{j=0}^{h-1}\binom{p}{j}\Bigr)\ \le\ n-2. \tag{1}
 \end{equation}
+\end{named}
+
 The second statement needs soundness only on tuples of maximal negative cuts, and completeness only on inputs with one positive block and all others zero. It permits sharing among the arc computations.
 
 \begin{steps}{10}
@@ -129,7 +136,7 @@ The second statement needs soundness only on tuples of maximal negative cuts, an
 \item In particular let $p\ge n^\varepsilon$ for a fixed $\varepsilon>0$ and $a=o(\log^2 n)$. Take $h=\lfloor\sqrt p\rfloor$. Then $\log(h+2)\ge(\varepsilon/2)\log n$, and step 2 ensures the depth hypothesis for large $n$. The sum in \eqref{eq:1} is at most $h\,p^{h-1}$, whose logarithm is $O(\sqrt p\log p)=o(p)$. Consequently $kp\le(1+o(1))(n-2)$. A sufficiently small constant multiple of $\log^2 n$ also works for $a$, for each fixed positive exponent of $p$. This rules out gaining a fixed factor by this whole type of shallow monotone embedding. It does not bound adaptive restrictions or the original circuits, and it concerns a single embedding with the stated completeness, which the construction of \S\ref{sec:lemma7} does not provide.
 \end{steps}
 
-\paragraph{Counterchecks}
+\paragraph{Counterchecks.}
 For $p=2$ the four source sides give four different terminal cuts. If two differ at $i$, one contains $s\to i$ and the other contains $i\to t$, and their union accepts. When an arc is an AND of those two variables, its output may be zero on each separately and one on the union, so step 11 must be replaced by steps 12--14, which use only one-sided containment. Allowing signed input preprocessing would invalidate step 14.
 
 \section{A monotone integer computed through threshold comparisons}\label{sec:lemma4}
@@ -138,8 +145,9 @@ From here on the argument uses step 2 only, independently of Propositions 1 and 
 
 The plan is to force many changes from 0 to 1 at the output. On a coordinatewise increase of the input these changes increase a bounded integer. Other changes of the input need not be increases. Each such change replaces a positive instance of $H_m$ by a negative one, with distributions chosen so that no shallow monotone comparison can lose much in expectation. Independent selectors permit reusing the same vertices for many successive groups of instances.
 
-\paragraph{Lemma 4}\displayanchor{lem-4}
-\emph{Discard all gates outside the output cone of a circuit $C$ of depth $D$, retaining $q$ NOT gates. There is a nondecreasing integer function $W$ of the input with $0\le W\le2^{q+1}-1$ and $W\bmod2=C$. For every integer $t$ the test $[W\ge t]$ has binary monotone depth at most $D+q+1$. Constants, restrictions and repeated raw inputs are allowed.}
+\begin{named}{Lemma 4}\displayanchor{lem-4}
+Discard all gates outside the output cone of a circuit $C$ of depth $D$, retaining $q$ NOT gates. There is a nondecreasing integer function $W$ of the input with $0\le W\le2^{q+1}-1$ and $W\bmod2=C$. For every integer $t$ the test $[W\ge t]$ has binary monotone depth at most $D+q+1$. Constants, restrictions and repeated raw inputs are allowed.
+\end{named}
 
 \begin{steps}{16}
 \item In a fixed topological order let $b_i$ be the signal entering the $i$-th NOT gate. Let $W$ have binary digits $b_1,\dots,b_q,C$ in this order, most significant first. This fixes the range and the parity. After pruning, each input to a retained NOT has depth at most $D$; the case $q=0$ is included. No bound on the support of $b_i$ is needed. $W$ is a tool of the analysis; there is no arithmetic gate in the model.
@@ -148,20 +156,22 @@ The plan is to force many changes from 0 to 1 at the output. On a coordinatewise
 \item This is a threshold form of the ordered NOT transcript; compare the rank comparisons of Nunley~\cite{Nu}, the disjunction argument of Sheshadri~\cite{Sh} and the signed decomposition described by Artsemyeu~\cite{Ar}. Indeed $C$ equals the alternating sum of $[W\ge t]$ for $t=1,\dots,2^{q+1}-1$, with odd $t$ positive, and the unsigned sum is $W=\sum_t[W\ge t]$, the identity used in step 25. Steps 16--18 supply the depth accounting directly. The tests need not share one circuit. Neither the number of unfolded NOT occurrences nor the orientation support is charged as $q$.
 \end{steps}
 
-\paragraph{Sign check}
+\paragraph{Sign check.}
 With $C=\neg x$ there is one NOT, and $W=1$ at $x=0$ and $W=2$ at $x=1$. Taking the NOT output instead of its input as the high digit would make the integer decrease. Substituting $t_i$ instead of $1-t_i$ would invalidate step 17.
 
 \section{A one-sided distributional consequence of monotone depth}\label{sec:lemma5}
 
-\paragraph{Lemma 5}\displayanchor{lem-5}
-\emph{Let $h$ be a nonconstant monotone Boolean function of $b\ge1$ bits. For $0<\eta\le1$ set}
+\begin{named}{Lemma 5}\displayanchor{lem-5}
+Let $h$ be a nonconstant monotone Boolean function of $b\ge1$ bits. For $0<\eta\le1$ set
 \displayanchor{A}\begin{equation*}
  A(b,\eta)=3\bigl(\lceil\log_{11/8}(1/\eta)\rceil+\lceil\log_2(4(b+1))\rceil\bigr).
 \end{equation*}
-\emph{If $\Delta(h)>d+A(b,\eta)$, there are distributions $P$ on the positive inputs and $Q$ on the negative inputs of $h$ such that simultaneously for every binary monotone test $g$ of depth at most $d$,}
+If $\Delta(h)>d+A(b,\eta)$, there are distributions $P$ on the positive inputs and $Q$ on the negative inputs of $h$ such that simultaneously for every binary monotone test $g$ of depth at most $d$,
 \begin{equation}\label{eq:2}
  \E_P\,g-\E_Q\,g\ \le\ \eta. \tag{2}
 \end{equation}
+\end{named}
+
 The same holds on specified nonempty positive and negative sets, with $\Delta$ the least depth of a monotone separator of the two sets. In particular one may use simple paths versus maximal negative cuts for $H_m$, since a monotone separator of those classes computes $H_m$ on all inputs by containment.
 
 \begin{steps}{20}
@@ -173,11 +183,12 @@ The same holds on specified nonempty positive and negative sets, with $\Delta$ t
 
 \section{Charging changes of independent blocks}\label{sec:lemma6}
 
-\paragraph{Lemma 6}\displayanchor{lem-6}
-\emph{Let a Boolean function on a tuple of blocks of $b$ bits each be computed by substituting constants and positive variables, possibly repeated, into the circuit $C$ of Lemma 4. Consider a sequence that begins with all blocks zero, involves $J$ distinct blocks, and in a fixed order changes each block once from zero to an arbitrary positive instance of $h$ and later once from that instance to an arbitrary negative instance of $h$. Suppose that $K$ of the zero-to-positive changes always switch the answer from 0 to 1, whatever the choices within these classes. If $\Delta(h)>D+q+1+A(b,\eta)$, then, writing $M=2^{q+1}-1$,}
+\begin{named}{Lemma 6}\displayanchor{lem-6}
+Let a Boolean function on a tuple of blocks of $b$ bits each be computed by substituting constants and positive variables, possibly repeated, into the circuit $C$ of Lemma 4. Consider a sequence that begins with all blocks zero, involves $J$ distinct blocks, and in a fixed order changes each block once from zero to an arbitrary positive instance of $h$ and later once from that instance to an arbitrary negative instance of $h$. Suppose that $K$ of the zero-to-positive changes always switch the answer from 0 to 1, whatever the choices within these classes. If $\Delta(h)>D+q+1+A(b,\eta)$, then, writing $M=2^{q+1}-1$,
 \begin{equation}\label{eq:3}
  K\ \le\ M(1+J\eta). \tag{3}
 \end{equation}
+\end{named}
 
 \begin{steps}{24}
 \item Use $d=D+q+1$ in Lemma 5 and obtain a single pair $P,Q$ valid for every row of depth at most $d$ before any sampling. Sample positive settings independently from $P$ and negative settings independently from $Q$, independently across blocks. These choices determine an input at every stage. A zero-to-positive change increases the projected input weakly, including repeated bits. So each of the $K$ designated changes increases $W$ by at least one for every sample, by step 18, and the other zero-to-positive changes never decrease it.
@@ -185,20 +196,22 @@ The same holds on specified nonempty positive and negative sets, with $\Delta$ t
 \item Telescoping expectations gives $K-JM\eta\le\E\,W_{\mathrm{end}}-\E\,W_{\mathrm{start}}\le M$. No independence between successive values of $W$ is needed. This proves \eqref{eq:3}, with a loss charged for every reset, including selector resets. One cannot pick a different worst-case negative depending on an observed positive and then reuse \eqref{eq:2} conditionally on the history.
 \end{steps}
 
-\paragraph{Scale}
+\paragraph{Scale.}
 The count $J$ will be at most polynomial in $n$, and one can take $\eta=n^{-4}$. The amplification cost in Lemma 5 is then $O(\log n)$. This uses the logarithmic depth of amplification in step 22; an overhead of order $\log^2 n$ at this point would not suffice.
 
 \section{Vertex reuse with no bypass in an active round}\label{sec:lemma7}
 
-\paragraph{Lemma 7}\displayanchor{lem-7}
-\emph{For integers $m\ge3$, $d_0\ge2$ and $B\ge1$ there is a projection by positive variables and constants into directed reachability on}
+\begin{named}{Lemma 7}\displayanchor{lem-7}
+For integers $m\ge3$, $d_0\ge2$ and $B\ge1$ there is a projection by positive variables and constants into directed reachability on
 \begin{equation}\label{eq:4}
  \nstar=2+(m+1)m(2mB)^{d_0}+2m|V| \tag{4}
 \end{equation}
-\emph{vertices that admits the sequence of Lemma 6 with $h=H_m$, $K$ data blocks and $J=K+2|V|$ blocks in all, where $V$ is a direction set with}
+vertices that admits the sequence of Lemma 6 with $h=H_m$, $K$ data blocks and $J=K+2|V|$ blocks in all, where $V$ is a direction set with
 \begin{equation}\label{eq:5}
  \frac{B^{d_0-2}}{d_0}\le|V|\le B^{d_0},\qquad K\ \ge\ \frac{m^{d_0-1}B^{2d_0-4}}{d_0^2}. \tag{5}
 \end{equation}
+\end{named}
+
 Here $d_0$ is a fixed geometric dimension, unrelated to the test depth $d$ of Lemma 5. Write $[r]=\{1,\dots,r\}$. The construction uses the unique-path collections and layered-product idea of Assadi, Konrad, Naidu and Sundaresan~\cite{AKNS}; we give the counts for polynomial length and the full no-bypass argument.
 
 \begin{steps}{27}
@@ -219,7 +232,7 @@ Use the constant 1 for $i=j$ (a wait), the variable $X_{v,a}(i,j)$ for each avai
 \item Distinct blocks have disjoint nonempty sets of variable arcs, so $J\le\nstar^2$. The layers have $(m+1)m(2mB)^{d_0}$ vertices; adding the selectors and the global terminals gives \eqref{eq:4}. Relabel $s,t$ as $1,n$ and pad to any $n\ge\nstar$ with isolated vertices, setting all loops and unused arcs to zero. Relabelling and padding preserve the exact Boolean projection.
 \end{steps}
 
-\paragraph{Hand check}
+\paragraph{Hand check.}
 For $v=(1,2)$ and $u=(2,1)$ both squared norms are 5. A step $u$ advances the scalar product with $v$ by 4, so even one such step makes the required net increase $5m$ impossible when both endpoints are indexed by the same slice $A_v$. The two directions can still occupy the same position, since $(3,4)+u=(4,3)+v$. Different active entry and exit directions would allow splicing there, so the private selectors and their order are needed (Appendix~\ref{app:routes}, R6).
 
 \section{Parameters and conclusion}\label{sec:params}
@@ -239,40 +252,40 @@ This fails as soon as $c_k n^{\beta/\alpha-\rho}>4$, which holds for all suffici
 \item The constants depend on the fixed gap $2-\rho$. For every fixed $k$ the exponent ratio $\beta/\alpha$ is strictly below 2, so the comparison cannot be continued to $\rho=2$. More directly, at $q=\lfloor2\log n\rfloor$ we have $M=2^{q+1}-1\ge n^2$, because $n^2$ is an integer; since $K\le J\le n^2$, inequality \eqref{eq:3} is then vacuous. This is a limitation of the proof, and no counterexample at the endpoint follows. Section~\ref{sec:packing} imposes no contradictory upper bound on this $K$: with all selectors off, even one positive data block fails to make the graph accept, so the completeness hypothesis of Proposition 3 fails. The only OR required in \S\ref{sec:lemma7} is within one selected direction. Using a sequence of special inputs is legitimate because the given circuit is exact on every graph produced by the projection.
 \end{steps}
 
-\paragraph{Dependencies}
+\paragraph{Dependencies.}
 Step 2 uses the external monotone connectivity bound; step 3 is an elementary comparison. Steps 4--9 adapt the two-block reduction of Cruz, and steps 10--15 independently bound fixed-copy preprocessing. Steps 16--19 use the topological NOT digits. Steps 20--23 use finite minimax, with the separating-hyperplane argument in step 20, and independent majority amplification. Step 24 depends on both. Step 25 uses the one-sided sign of \eqref{eq:2} for the upper level sets, and step 26 sums those losses. Steps 27--33 construct the sequence for step 26. Steps 34--36 use only step 2 and steps 16--33; this chain is the proof of Theorem A.
 
 \section{Limits of the method}\label{sec:limits}
 
-\paragraph{The endpoint}
+\paragraph{The endpoint.}
 An independent review observed that a lower bound at the endpoint would have strong consequences. For $n$ a power of two, $n\ge4$, only $(n-2)(n-1)+1$ input bits matter by step 1. Beals, Nishino and Tanaka~\cite{BNT} invert $N'$ bits simultaneously with $\lceil\log(N'+1)\rceil$ NOT gates at depth $O(\log N')$. Here $N'=(n-2)(n-1)+1$ requires at most $2\log n$ NOT gates. From any depth-$D$ circuit with unrestricted negations one can compute both polarities of every gate by dual AND/OR operations in parallel, swapping the two wires at each NOT; with the initial inverter this uses depth $D+O(\log n)$. For general $n$, restrict to the largest power of two at most $n$, keeping both terminals, which loses at most one in $\log n$. Consequently a depth lower bound of order $\log^2 n$ with $\lfloor2\log n\rfloor$ NOT gates would imply a depth lower bound of order $\log^2 n$ for circuits with no restriction on negations. The review's accounting of Kardeş~\cite{Ka} extends this to the budget $\lfloor2\log n\rfloor-c$ for every fixed integer $c\ge0$ (see \texttt{PRIORART.md}). Theorem A, with a saving proportional to $\log n$, gives no such consequence.
 
-\paragraph{Disjunction transfer}
+\paragraph{Disjunction transfer.}
 To obtain $\Omega_\delta(\log^2 n)$ from Corollary 2 one needs $q\le(1-\delta)\log n$ for fixed $0<\delta<1$. By Proposition 3, a single embedding of independent $H_{p+2}$ copies with the stated soundness and completeness cannot save a fixed factor in vertices when $p\ge n^\varepsilon$ for fixed $\varepsilon>0$ and monotone arc preprocessing has depth $o(\log^2 n)$, so the direct disjunction transfer stops at a fixed fractional slack below $\log n$. Theorem A avoids this by not requiring the graph to compute an OR of all its blocks at once (step 37).
 
-\paragraph{Average case}
+\paragraph{Average case.}
 Lemma 5 is a distributional statement about monotone tests, derived from a worst-case depth bound. Theorem A concerns exact computation on all inputs. The report proves no average-case lower bound for circuits with few negations.
 
 \section{Related work}\label{sec:related}
 
 The companion file \texttt{PRIORART.md} gives statements, identifiers and the exact overlap for each source below.
 
-\paragraph{The imported bound}
+\paragraph{The imported bound.}
 Karchmer and Wigderson~\cite{KW} prove monotone depth $\Omega(\log^2 m)$ and monotone formula size $m^{\Omega(\log m)}$ for undirected $s$--$t$ connectivity, through the monotone communication characterization. Raz and Wigderson~\cite{RW} show that for this function, depth at most $\alpha\log n\log\ell$ forces $\Omega((n/\ell)^2)$ distinct negated input variables in a model where negations appear only at inputs. In the present model one internal NOT applied to an OR of many bits exposes all of them negatively after De Morgan expansion, so that count is a different resource.
 
-\paragraph{Inversion complexity}
+\paragraph{Inversion complexity.}
 Markov~\cite{Ma}, in the form stated by Jukna~\cite{Ju}, determines the number of NOT gates needed by a system of functions from the maximum, over increasing chains, of the number of steps at which some output decreases. Fischer~\cite{Fi1,Fi2} shows that $\lceil\log(N+1)\rceil$ NOT gates suffice to simulate any circuit on $N$ inputs with polynomial overhead, and Beals, Nishino and Tanaka~\cite{BNT} invert $N$ bits with that many NOT gates in $O(N\log N)$ gates and depth $O(\log N)$. The simultaneous inverter gives the endpoint comparison in \S\ref{sec:limits}. Kardeş~\cite{Ka} uses a seed recursion and a first-NOT disagreement to obtain an explicit monotone family in P needing at least $\log N-(4+\varepsilon)\log\log N$ NOT gates for polynomial size.
 
-\paragraph{Disjoint copies}
+\paragraph{Disjoint copies.}
 Jukna~\cite{Ju} fixes a first NOT on disjoint copies with separate outputs. Cruz~\cite{Cr} treats a single output: the ECCC report TR26-361 states the size part of Proposition 1 for the OR of at least $2^q$ disjoint copies with $f(0)=0$, at cost $s+\max(q-1,0)$ binary gates. Our depth and tree accounting follow from the same repair. Guo and Komargodski~\cite{GK} convert formulas with $t$ NOT occurrences into circuits with $\log t+O(1)$ NOT gates; unfolding a DAG can multiply $t$ without preserving the count of distinct NOT gates.
 
-\paragraph{Boundary covers}
+\paragraph{Boundary covers.}
 Amano and Maruoka~\cite{AM} prove a superpolynomial size bound for a clique function with at most $\lfloor(\log\log n)/6\rfloor$ NOT gates, using a cover of the edge boundary; Andrades~\cite[Theorem 2.1, \S3, Theorem 1.1]{An} restates the cover and combines one-sided expectation differences with telescoping and obtains a superpolynomial size lower bound for half-clique with at most $(1/2)\log n-\log\log n-\omega(1)$ NOT gates. An independent review observed that the boundary cover gives a shorter form of our charge. For each NOT input $i$ take its signal under each of the $2^{i-1}$ settings of earlier NOT outputs, and take the output $C$ under each of the $2^q$ full settings. These $M=2^{q+1}-1$ signals are monotone of depth at most $D$. If $x\le y$ and $C(x)\ne C(y)$, the first differing NOT input under the common preceding setting, or the output under the common full setting, rises and no signal falls, so their sum gains at least one. Step 25 applies term by term to this sum and proves \eqref{eq:3} already under $\Delta(h)>D+A(b,\eta)$, without the $q+1$ levels of Lemma 4. This is a close precedent for steps 16--26; it supplies no reachability schedule.
 
-\paragraph{Transcripts and distributions}
+\paragraph{Transcripts and distributions.}
 Rossman~\cite{Ro} transfers an advantage bound $\delta$ against monotone circuits for a balanced monotone function under a law satisfying the FKG lattice condition to advantage at most $(2^{q+1}-1)\delta$ with $q$ negations at the same size and depth, and obtains an explicit function in monotone $\mathsf{SAC}^1$ that is hard on average under the uniform distribution for $\mathsf{NC}^1$ circuits with $(1/2-\varepsilon)\log N$ negations. Our hypothesis is a worst-case depth bound; the laws $P,Q$ of Lemma 5 need not satisfy the FKG condition, and the result is a worst-case lower bound. Sheshadri~\cite[\S10, Theorem 17]{Sh} orders the NOT inputs and charges successive changes on an OR of disjoint copies for a size bound, with the preceding negative prefix as baseline. Nunley~\cite[\S11]{Nu} gives the odd comparisons $[2r+C\ge2i+1]$ by freezing branches with a backward AND/OR recursion, and Artsemyeu~\cite{Ar} describes, in the author abstract, a pointwise signed sum of $2^q$ positive and $2^q-1$ negative monotone tests; these counts agree with step 19. Our reachability graph computes an OR only while the corresponding selectors are active, which is why step 25 charges each reset separately instead of using a common baseline. The amplification in steps 21--23 is of the type used for Valiant's monotone formula for majority~\cite{Va}.
 
-\paragraph{Geometric collections}
+\paragraph{Geometric collections.}
 Assadi, Konrad, Naidu and Sundaresan~\cite[Definitions 4.3--4.6, Lemma 4.7]{AKNS} introduce collections of paths that exclude mixed paths between a group's starts and ends, for a semi-streaming lower bound for maximal independent set. Their stated Proposition 4.5 uses lengths at most $2^{(\log n)^{1/4}}$, but an independent review found that their construction admits the parameters needed here directly: grouping lines by an extrapolated origin instead of by direction and scalar product gives at least $m^{60}/6$ activations for $k=6$ under the same bound $132\,m^{44}$ on vertices, compared with $m^{53}/36$ in step 34. Either suffices. Polynomial length therefore needs no new geometric principle. The source does not state a circuit lower bound or the schedule with separately charged selectors.
 
 \section{Finite checks}\label{sec:checks}
@@ -282,10 +295,6 @@ The folder \texttt{checks/} contains seven programs that test finite instances o
 \section{Status}\label{sec:status}
 
 One independent blind AI referee report (paper review and finite checks) gave the verdict HOLDS. It supported all 37 steps without repair, conditional on the Karchmer--Wigderson theorem~\cite{KW}. The referee checked the import against the STOC author text and journal abstract. No human referee has reviewed the proof. Nothing is formalized in Lean, and the report contains no machine-checked proof. The search found no equivalent statement, but coverage and full-text access were incomplete. Novelty is unknown. The report makes no priority, record or first claims.
-
-\section{AI use}\label{sec:aiuse}
-
-\noindent\reportaiuse
 
 \appendix
 \section{Routes that fail}\label{app:routes}
@@ -304,12 +313,11 @@ These examples were recorded while developing and reviewing the proof. Each show
 \item[R8. Removing a NOT without the repair.] For four path answers let $L=p_1\vee p_2$, $R=p_3\vee p_4$ and $C=\neg\neg L\vee R$. Setting $R=0$ and replacing the first NOT by 1 returns 0 at $p_2=1,p_1=0$. Reattaching $L$ by an OR corrects the function.
 \end{description}
 
-\clearpage
-\begingroup
-\small
-\phantomsection\addcontentsline{toc}{section}{References}
+\section*{Use of AI tools}
+
+\reportaiuse
+
 \begin{thebibliography}{AKNS}
-\setlength{\itemsep}{.75em}
 \bibitem[AKNS]{AKNS}
 Assadi, Konrad, Naidu and Sundaresan. arXiv:2312.13178v1. Definitions 4.3--4.6, Lemma 4.7, Claim 4.8, \S4.3.\newline \url{https://arxiv.org/pdf/2312.13178#page=18}
 
@@ -364,5 +372,4 @@ Sheshadri. arXiv:2608.07611v2, \S10, Theorem 17.\newline \url{https://arxiv.org/
 \bibitem[Va]{Va}
 Valiant. \href{https://doi.org/10.1016/0196-6774(84)90016-6}{doi:10.1016/0196-6774(84)90016-6}
 \end{thebibliography}
-\endgroup
 \end{document}
