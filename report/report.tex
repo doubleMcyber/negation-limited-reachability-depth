@@ -1,16 +1,11 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
-\usepackage[margin=1.05in,top=1.07in,bottom=1.02in,headheight=15pt,headsep=19pt,footskip=27pt]{geometry}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,booktabs}
-\usepackage{newpxtext,newpxmath}
-\usepackage[scale=0.93]{sourcesanspro}
-\usepackage{microtype,xcolor,enumitem,fancyhdr,titlesec,needspace}
+\usepackage{microtype,xcolor,enumitem,titlesec,needspace}
 \usepackage{xurl}
-\usepackage[unicode,hypertexnames=false,colorlinks=true,bookmarksnumbered=true]{hyperref}
-\definecolor{Ink}{HTML}{15324A}
-\definecolor{Accent}{HTML}{00645F}
-\definecolor{Muted}{HTML}{4D6171}
-\hypersetup{linkcolor=Accent,citecolor=Accent,urlcolor=Accent}
+\usepackage[unicode,hypertexnames=false,hidelinks,bookmarksnumbered=true]{hyperref}
 \urlstyle{same}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
@@ -19,15 +14,7 @@
 \newcommand{\reportaffiliation}{\detokenize{Stanford University}}
 \newcommand{\reportdate}{\detokenize{27 December 2026}}
 \newcommand{\reportaiuse}{{The proof and its finite checks were drafted by an AI research agent (OpenAI GPT-6.3 Astra) working under the author's direction. A separate Astra instance refereed the proof blind, without access to the drafting agent's notes. It also checked prior work and checked the imported Karchmer-Wigderson bound against its source. This report was written by Claude Opus 5.5 (Anthropic) from the reviewed proof. A further Astra instance compared it line by line with the reviewed proof and the referee report, and its corrections are applied in this release. Claude Opus (Anthropic) coordinated the agents, assembled the release files and reran the reproduction checks. No human referee has reviewed the proof. The author chose the problem, set the review and release requirements, and is responsible for the content.}}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyfoot[R]{\small\sffamily\color{Ink}\thepage}
-\renewcommand{\headrulewidth}{0.35pt}
-\titleformat{\section}{\sffamily\bfseries\Large\color{Ink}}{\thesection}{0.65em}{}
-\titleformat{\subsection}{\sffamily\bfseries\large\color{Ink}}{\thesubsection}{0.6em}{}
-\titleformat{\paragraph}[runin]{\bfseries\color{Ink}}{}{0pt}{}[.]
-\titlespacing*{\section}{0pt}{2.5ex plus .5ex minus .3ex}{1.1ex}
-\titlespacing*{\subsection}{0pt}{1.9ex plus .5ex minus .3ex}{.7ex}
+\titleformat{\paragraph}[runin]{\bfseries}{}{0pt}{}[.]
 \titlespacing*{\paragraph}{0pt}{1.25ex plus .3ex minus .2ex}{.48em}
 \setlist{leftmargin=1.7em,itemsep=.25em,topsep=.4em,parsep=0pt}
 \setlength{\parindent}{1.15em}
@@ -41,29 +28,19 @@
 \newcommand{\reporttitle}{Quadratic-logarithmic depth for directed reachability with at most rho log2 n negations for fixed 0 < rho < 2}
 \hypersetup{pdftitle={\reporttitle},pdfauthor={\reportauthor},
  pdfsubject={Negation-limited circuit depth, version 0.1.0}}
-\fancyhead[L]{\small\sffamily\color{Muted}Depth with $q\le\rho\log_2 n$ for fixed $0<\rho<2$}
-\fancyhead[R]{\small\sffamily\color{Muted}Directed reachability}
-\fancyfoot[L]{\small\sffamily\color{Muted}Preliminary technical report\enspace/\enspace 0.1.0}
 \newcommand{\displayanchor}[1]{\phantomsection\label{eq:#1}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\nstar}{n_\star}
 \newenvironment{steps}[1]{\begin{enumerate}[label=\arabic*.,ref=\arabic*,start=#1,leftmargin=2.1em]}{\end{enumerate}}
 \begin{document}
-\thispagestyle{empty}
-\noindent{\sffamily\bfseries\color{Accent}PRELIMINARY TECHNICAL REPORT\enspace/\enspace 0.1.0}\hfill
-{\sffamily\color{Muted}\reportdate}\par
-\vspace{3pt}
-\noindent{\color{Accent}\rule{\linewidth}{1.1pt}}\par
-\vspace{8pt}
-{\raggedright\sffamily\bfseries\color{Ink}\fontsize{24}{26}\selectfont
-Quadratic-logarithmic depth for directed\\
-reachability with at most $\mathbf{\rho\log_2 n}$ negations for fixed $\mathbf{0<\rho<2}$\par}
-\vspace{8pt}
-\noindent{\sffamily\large\reportauthor}\qquad{\sffamily\color{Muted}\reportaffiliation}\par
-\vspace{9pt}
+\title{Quadratic-logarithmic depth for directed reachability with at most ${\rho\log_2 n}$ negations for fixed ${0<\rho<2}$}
+\author{\reportauthor\\ \normalsize\reportaffiliation}
+\date{\reportdate\\[2pt] \normalsize Preliminary technical report, version 0.1.0}
+\maketitle
 
-\noindent\textbf{Abstract.}
+\begin{abstract}
 We study circuits of binary AND, binary OR and unary NOT gates with unbounded fan-out and arbitrary sharing, in a negation-limited model. Every NOT gate counts once, including NOT gates applied directly to inputs, and there are no free negated literals. For every fixed $0<\rho<2$ there is $c_\rho>0$ such that, for all sufficiently large $n$, every such circuit that computes exact directed reachability from vertex 1 to vertex $n$ on all $n^2$ adjacency bits with at most $\lfloor\rho\log n\rfloor$ NOT gates has depth at least $c_\rho\log^2 n$. There is no bound on circuit size. For $\rho=11/10$ one can take $c_\rho=\gamma/(8\cdot44^2)$, where $\gamma$ is the constant in the monotone depth lower bound of Karchmer and Wigderson for undirected connectivity, the only external hardness input. A depth bound of this order at the endpoint $\lfloor2\log n\rfloor$ would imply the same depth bound for circuits with no restriction on negations, so the result entails no separation of complexity classes. The proof combines an ordered comparison of the inputs to the NOT gates, a one-sided distributional consequence of worst-case monotone depth, and a reachability construction that reuses vertices across many independent instances under private selectors.
+\end{abstract}
 
 \medskip
 \noindent All logarithms without a base are binary. Steps 1 to 37 keep the numbering of the reviewed proof; the Markdown edition \texttt{proofs/PROOF.md} has the same sections, statements and step numbers.
@@ -315,7 +292,7 @@ One independent blind AI referee report (paper review and finite checks) gave th
 
 These examples were recorded while developing and reviewing the proof. Each shows why a step is stated as it is. Several are executed by the finite checks.
 
-\begin{description}[leftmargin=1.2em,style=unboxed,font=\normalfont\bfseries\color{Ink}]
+\begin{description}[leftmargin=1.2em,style=unboxed,font=\normalfont\bfseries]
 \item[R1. Fixing a NOT by sacrificing a parallel copy.] Let the answer be $ab\vee cd$ for the two paths $1\to2\to4$ and $1\to3\to4$. To keep $ab$ decisive with $a,b$ free one must rule out $cd=11$; then the threshold-two test on $a,b,c,d$ is false at $a=b=0$ and true at $a=b=1$, so its negation is not fixed. A single shared NOT of $a\vee b$ becomes two NOT gates after pushing it to the inputs by De Morgan, so reuse of a complemented signal cannot justify the smaller count. Hence step 6 uses a repair term instead of a constant restriction.
 \item[R2. Sharing vertices among plus-only copies.] A shared internal vertex can splice a prefix of one copy to a suffix of another. The cut injection of step 11 does not extend to an AND preprocessor, since for $g(x,y)=x\wedge y$ the inputs 10 and 01 have an accepting union; steps 12--14 handle this case.
 \item[R3. Balanced first NOT with later reuse.] For three disjoint two-arc paths take $g=[\text{weight}\ge3]$, $u=\neg g$ and $v=\neg((u\wedge x_1)\vee(u\wedge x_5))$. The circuit $(H\wedge u)\vee(H\wedge v)$ computes the OR $H$ of the three paths, since $u=0$ forces $v=1$. Fixing one whole path leaves $g$ taking both values, so no constant forcing retains two free paths.
